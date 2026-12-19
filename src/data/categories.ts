@@ -1,0 +1,88 @@
+import type { Category } from "@/types";
+
+export const INITIAL_CATEGORIES: Category[] = [
+  {
+    id: "shirt",
+    name: "Shirt",
+    slug: "shirt",
+    icon: "shirt",
+    description: "Structured Japanese twill and tailored overshirts.",
+    featuredTitle: "Tailored Overshirts",
+    featuredSubtitle: "Crisp white and samurai cobalt silhouettes.",
+    featuredPalette: {
+      bg: "#f4efe8",
+      accent: "#bd6f4d",
+      garment: "#302b27",
+    },
+  },
+  {
+    id: "t-shirt",
+    name: "T-shirt",
+    slug: "t-shirt",
+    icon: "tshirt",
+    description: "Heavyweight 310GSM Supima boxy tees with gold foil emblems.",
+    featuredTitle: "Boxy Studio Tees",
+    featuredSubtitle: "Breathable combed cotton engineered for motion.",
+    featuredPalette: {
+      bg: "#f5f7fb",
+      accent: "#514840",
+      garment: "#ffffff",
+    },
+  },
+  {
+    id: "hoodie",
+    name: "Hoodie",
+    slug: "hoodie",
+    icon: "hoodie",
+    description: "540GSM double-lined fleece hoodies built for cold-weather armor.",
+    featuredTitle: "Polar & Void Hoodies",
+    featuredSubtitle: "Drop-shoulder volume with metallic gold hardware.",
+    featuredPalette: {
+      bg: "#eef3fb",
+      accent: "#bd6f4d",
+      garment: "#ffffff",
+    },
+  },
+  {
+    id: "cap",
+    name: "Cap",
+    slug: "cap",
+    icon: "cap",
+    description: "Quilted cotton twill, suede, and canvas 6-panel headwear.",
+    featuredTitle: "Crown & Visor Series",
+    featuredSubtitle: "Sharp structured peaks with 24K thread stitching.",
+    featuredPalette: {
+      bg: "#f7f3ee",
+      accent: "#302b27",
+      garment: "#24211e",
+    },
+  },
+  {
+    id: "dress",
+    name: "Dress",
+    slug: "dress",
+    icon: "dress",
+    description: "Architectural wrap dresses and draped asymmetric silhouettes.",
+    featuredTitle: "Atelier Draped Edit",
+    featuredSubtitle: "Fluid tailoring trimmed with gold clasp detailing.",
+    featuredPalette: {
+      bg: "#f7f9fd",
+      accent: "#bd6f4d",
+      garment: "#302b27",
+    },
+  },
+  {
+    id: "shoe",
+    name: "Shoes",
+    slug: "shoes",
+    icon: "shoe",
+    description: "Footwear for everyday outfits and occasion looks.",
+    featuredTitle: "The Footwear Edit",
+    featuredSubtitle: "Everyday sneakers made for comfort and clean styling.",
+    featuredPalette: {
+      bg: "#f4efe8",
+      accent: "#bd6f4d",
+      garment: "#302b27",
+    },
+  },
+];
