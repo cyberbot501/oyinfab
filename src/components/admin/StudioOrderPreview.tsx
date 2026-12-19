@@ -12,6 +12,7 @@ export function StudioOrderPreview({ outfit }: StudioOrderPreviewProps) {
     { label: "Outerwear", item: outfit.outerwear },
     { label: "Core Top", item: outfit.top },
     { label: "Bottoms", item: outfit.bottom },
+    { label: "Shoes", item: outfit.shoes ?? null },
   ];
 
   return (

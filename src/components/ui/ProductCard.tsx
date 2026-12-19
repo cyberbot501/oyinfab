@@ -28,13 +28,10 @@ export function ProductCard({
     <motion.article
       whileHover={{ y: -4 }}
       transition={{ type: "spring", stiffness: 320, damping: 24 }}
-      className={cn(
-        "group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#e8e1d9] bg-white p-3.5 transition-shadow hover:border-[#bd6f4d] hover:shadow-[0_14px_34px_rgba(44,36,29,0.08)]",
-        compact ? "p-3" : "p-4"
-      )}
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#e8e1d9] bg-white transition-shadow hover:border-[#bd6f4d] hover:shadow-[0_14px_34px_rgba(44,36,29,0.08)]"
     >
-      {/* Top Row: Badge + Wishlist */}
-      <div className="relative z-10 flex items-center justify-between">
+      {/* Edge-to-edge photo area fills the card width and height. */}
+      <div className="absolute top-3 right-3 left-3 z-10 flex items-center justify-between">
         {product.badge ? (
           <Badge tone="gold" className="px-2.5 py-0.5 text-[10px] font-bold">
             {product.badge}
@@ -62,15 +59,12 @@ export function ProductCard({
         )}
       </div>
 
-      {/* Studio Garment Preview */}
-      <Link href={`/product/${product.id}`} className={cn("relative my-2 flex items-center justify-center overflow-hidden rounded-xl bg-[#f4efe8]", compact ? "h-36" : "h-48")}>
+      <Link href={`/product/${product.id}`} className={cn("relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-[#f7f3ee]", compact && "aspect-square")}>
         {product.image ? (
-          <motion.img
-            whileHover={{ scale: 1.05 }}
-            transition={{ type: "spring", stiffness: 280, damping: 20 }}
+          <img
             src={product.image}
             alt={product.name}
-            className="h-full w-full object-contain p-2"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
           />
         ) : (
           <span className="flex flex-col items-center gap-2 text-[#8a8178]">
@@ -81,7 +75,7 @@ export function ProductCard({
       </Link>
 
       {/* Bottom Meta + Action */}
-      <div className="mt-1 space-y-2">
+      <div className={cn("space-y-2 p-2 sm:p-4", compact && "sm:p-3")}>
         <div>
           <Link
             href={`/product/${product.id}`}
@@ -112,9 +106,10 @@ export function ProductCard({
               size="xs"
               variant="primary"
               onClick={() => onQuickAdd(product)}
-              className="gap-0.5 px-2.5 text-[11px]"
+              className="gap-0.5 px-2 text-[10px] sm:px-2.5 sm:text-[11px]"
             >
-              Add to Cart
+              <span className="sm:hidden">Add</span>
+              <span className="hidden sm:inline">Add to Cart</span>
               <ChevronRight className="h-3 w-3 text-[#f4efe8]" />
             </Button>
           ) : (

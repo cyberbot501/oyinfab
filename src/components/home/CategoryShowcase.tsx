@@ -101,7 +101,7 @@ export function CategoryShowcase() {
 
           <div className="my-6 flex h-[280px] items-center justify-center overflow-hidden rounded-2xl bg-[#f4efe8]">
             {showcaseProducts[0]?.image ? (
-              <img src={showcaseProducts[0].image} alt={showcaseProducts[0].name} className="h-full w-full object-contain p-4 transition-transform duration-300 group-hover:scale-105" />
+              <img src={showcaseProducts[0].image} alt={showcaseProducts[0].name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
             ) : (
               <span className="px-6 text-center text-sm text-[#756d65]">
                 Product photography coming soon.

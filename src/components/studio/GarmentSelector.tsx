@@ -1,7 +1,6 @@
 "use client";
 
 import { STUDIO_FABRICS, STUDIO_GARMENTS, STUDIO_SWATCHES } from "@/data/studio";
-import { PRODUCT_PHOTOS } from "@/data/products";
 import type { StudioFabric, StudioSelectionItem, StudioSlot } from "@/types";
 import { formatCurrency } from "@/utils/format";
 
@@ -10,10 +9,12 @@ interface GarmentSelectorProps {
   outerwear: StudioSelectionItem | null;
   top: StudioSelectionItem;
   bottom: StudioSelectionItem;
+  shoes: StudioSelectionItem;
   onSelectCap: (item: StudioSelectionItem | null) => void;
   onSelectOuterwear: (item: StudioSelectionItem | null) => void;
   onSelectTop: (item: StudioSelectionItem) => void;
   onSelectBottom: (item: StudioSelectionItem) => void;
+  onSelectShoes: (item: StudioSelectionItem) => void;
   onChangeFabric: (slot: StudioSlot, fabric: StudioFabric) => void;
 }
 
@@ -22,10 +23,12 @@ export function GarmentSelector({
   outerwear,
   top,
   bottom,
+  shoes,
   onSelectCap,
   onSelectOuterwear,
   onSelectTop,
   onSelectBottom,
+  onSelectShoes,
   onChangeFabric,
 }: GarmentSelectorProps) {
   function renderSlotSection(
@@ -75,15 +78,18 @@ export function GarmentSelector({
                     price: opt.price,
                   })
                 }
-                className={`cursor-pointer overflow-hidden rounded-xl border p-1.5 text-left transition-all ${
+                className={`cursor-pointer overflow-hidden rounded-xl border p-0 text-left transition-all ${
                   active
                     ? "border-[#bd6f4d] bg-[#302b27] text-white"
                     : "border-[#e8e1d9] bg-[#f7f3ee] text-[#24211e] hover:border-[#302b27]"
                 }`}
               >
                 <span className="relative block">
-                  <img src={opt.id === "cap-apex" ? PRODUCT_PHOTOS.capBlack : opt.id === "cap-arctic" ? PRODUCT_PHOTOS.capWhite : opt.slot === "outerwear" ? "/images/studio-black-jacket.jpg" : opt.slot === "bottom" ? "/images/outerwear-show.jpg" : opt.id.includes("hoodie") ? PRODUCT_PHOTOS.hoodie : opt.id.includes("shirt") ? PRODUCT_PHOTOS.shirt : PRODUCT_PHOTOS.tee} alt={opt.name} className={`h-28 w-full rounded-lg ${opt.slot === "cap" ? "bg-[#f4efe8] object-contain p-2" : "object-cover"}`} />
-                  <span className="absolute right-2 bottom-2 rounded-full bg-[#24211e]/90 px-2.5 py-1 text-xs font-semibold text-white">{formatCurrency(opt.price)}</span>
+                  <img src={opt.image} alt={opt.name} className="h-36 w-full bg-[#f4efe8] object-contain" />
+                  <span className="absolute right-0 bottom-0 left-0 flex items-end justify-between gap-2 bg-gradient-to-t from-[#24211e]/90 to-transparent px-2.5 pt-7 pb-2 text-white">
+                    <span className="truncate text-[11px] font-semibold">{opt.name}</span>
+                    <span className="shrink-0 text-[11px] font-bold">{formatCurrency(opt.price)}</span>
+                  </span>
                 </span>
               </button>
             );
@@ -149,6 +155,9 @@ export function GarmentSelector({
       })}
       {renderSlotSection("bottom", "4. Tailored Bottoms", bottom, false, (val) => {
         if (val) onSelectBottom(val);
+      })}
+      {renderSlotSection("shoes", "5. Footwear", shoes, false, (val) => {
+        if (val) onSelectShoes(val);
       })}
     </div>
   );

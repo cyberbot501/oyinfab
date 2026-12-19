@@ -3,7 +3,7 @@
 import { useCallback, useContext, useMemo, useState } from "react";
 import { STUDIO_FABRICS, STUDIO_GARMENTS, STUDIO_SWATCHES } from "@/data/studio";
 import { StoreContext } from "@/context/StoreContext";
-import type { StudioFabric, StudioOutfit, StudioSelectionItem } from "@/types";
+import type { StudioFabric, StudioOutfit, StudioSelectionItem, StudioSlot } from "@/types";
 
 export function useStudio() {
   const ctx = useContext(StoreContext);
@@ -47,13 +47,23 @@ export function useStudio() {
     price: STUDIO_GARMENTS[7].price,
   });
 
+  const [shoes, setShoes] = useState<StudioSelectionItem>({
+    optionId: STUDIO_GARMENTS[9].id,
+    name: STUDIO_GARMENTS[9].name,
+    colorHex: STUDIO_SWATCHES[0].hex,
+    colorName: STUDIO_SWATCHES[0].name,
+    fabric: STUDIO_FABRICS[0],
+    price: STUDIO_GARMENTS[9].price,
+  });
+
   const totalPrice = useMemo(
     () =>
       (cap?.price ?? 0) +
       (outerwear?.price ?? 0) +
       top.price +
-      bottom.price,
-    [cap, outerwear, top, bottom]
+      bottom.price +
+      shoes.price,
+    [cap, outerwear, top, bottom, shoes]
   );
 
   const buildOutfit = useCallback(
@@ -64,21 +74,23 @@ export function useStudio() {
       outerwear,
       top,
       bottom,
+      shoes,
       totalPrice,
       createdAt: new Date().toISOString(),
       notes,
     }),
-    [cap, outerwear, top, bottom, totalPrice]
+    [cap, outerwear, top, bottom, shoes, totalPrice]
   );
 
   const updateSlotFabric = useCallback(
-    (slot: "cap" | "outerwear" | "top" | "bottom", fabric: StudioFabric) => {
+    (slot: StudioSlot, fabric: StudioFabric) => {
       if (slot === "cap" && cap) setCap({ ...cap, fabric });
       if (slot === "outerwear" && outerwear) setOuterwear({ ...outerwear, fabric });
       if (slot === "top") setTop({ ...top, fabric });
       if (slot === "bottom") setBottom({ ...bottom, fabric });
+      if (slot === "shoes") setShoes({ ...shoes, fabric });
     },
-    [cap, outerwear, top, bottom]
+    [cap, outerwear, top, bottom, shoes]
   );
 
   return {
@@ -86,10 +98,12 @@ export function useStudio() {
     outerwear,
     top,
     bottom,
+    shoes,
     setCap,
     setOuterwear,
     setTop,
     setBottom,
+    setShoes,
     updateSlotFabric,
     totalPrice,
     buildOutfit,

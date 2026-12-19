@@ -99,7 +99,7 @@ function AccountContent() {
                     {outfit.name}
                   </p>
                   <p className="text-xs text-[#756d65]">
-                    {outfit.top.name} + {outfit.bottom.name}
+                    {outfit.top.name} + {outfit.bottom.name}{outfit.shoes ? ` + ${outfit.shoes.name}` : ""}
                   </p>
                   <p className="mt-1 font-mono text-xs font-bold text-[#302b27]">
                     {formatCurrencyExact(outfit.totalPrice)}

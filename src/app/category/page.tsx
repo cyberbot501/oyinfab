@@ -38,7 +38,7 @@ export default function CategoriesOverviewPage() {
 
               <div className="my-6 h-56 overflow-hidden rounded-2xl bg-neutral-300">
                 {representative?.image ? (
-                  <img src={representative.image} alt={representative.name} className="h-full w-full bg-[#f4efe8] object-contain p-4 transition-transform group-hover:scale-105" />
+                  <img src={representative.image} alt={representative.name} className="h-full w-full object-cover transition-transform group-hover:scale-[1.02]" />
                 ) : (
                   <div className="flex h-full items-center justify-center bg-[#f4efe8] px-4 text-center text-sm text-[#756d65]">
                     Product photos coming soon

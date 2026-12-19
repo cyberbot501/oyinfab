@@ -1,4 +1,4 @@
-export type StudioSlot = "cap" | "outerwear" | "top" | "bottom";
+export type StudioSlot = "cap" | "outerwear" | "top" | "bottom" | "shoes";
 
 export type StudioFabric =
   | "Japanese Twill"
@@ -12,6 +12,7 @@ export interface StudioGarmentOption {
   name: string;
   price: number;
   silhouette: string;
+  image: string;
 }
 
 export interface StudioSelectionItem {
@@ -30,6 +31,7 @@ export interface StudioOutfit {
   outerwear: StudioSelectionItem | null;
   top: StudioSelectionItem;
   bottom: StudioSelectionItem;
+  shoes?: StudioSelectionItem;
   totalPrice: number;
   createdAt: string;
   notes?: string;

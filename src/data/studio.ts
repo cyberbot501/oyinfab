@@ -1,4 +1,7 @@
 import type { StudioFabric, StudioGarmentOption } from "@/types";
+import { PRODUCT_PHOTOS } from "@/data/products";
+
+const trousersPhoto = "https://images.unsplash.com/photo-1708523842501-800cd1c7505e?auto=format&fit=crop&w=1200&q=85";
 
 export const STUDIO_GARMENTS: StudioGarmentOption[] = [
   {
@@ -7,6 +10,7 @@ export const STUDIO_GARMENTS: StudioGarmentOption[] = [
     name: "Apex Structured Cap",
     price: 38,
     silhouette: "6-Panel Curved Visor",
+    image: PRODUCT_PHOTOS.capBlack,
   },
   {
     id: "cap-arctic",
@@ -14,6 +18,7 @@ export const STUDIO_GARMENTS: StudioGarmentOption[] = [
     name: "The Arctic Loom",
     price: 38,
     silhouette: "Canvas Six-Panel Cap",
+    image: PRODUCT_PHOTOS.capWhite,
   },
   {
     id: "out-haori",
@@ -21,6 +26,7 @@ export const STUDIO_GARMENTS: StudioGarmentOption[] = [
     name: "Kintsugi Cropped Haori",
     price: 112,
     silhouette: "Wide Lapel Armor Cut",
+    image: "/images/rag-rail/jacket-green-front.webp",
   },
   {
     id: "out-bomber",
@@ -28,6 +34,7 @@ export const STUDIO_GARMENTS: StudioGarmentOption[] = [
     name: "Samurai Flight Bomber",
     price: 135,
     silhouette: "Boxy Utility Shell",
+    image: "/images/rag-rail/jacket-red-front.webp",
   },
   {
     id: "top-boxy",
@@ -35,6 +42,7 @@ export const STUDIO_GARMENTS: StudioGarmentOption[] = [
     name: "Supima Heavy Tee",
     price: 40,
     silhouette: "Drop-Shoulder 310GSM",
+    image: "/images/rag-rail/tee-red-front.webp",
   },
   {
     id: "top-hoodie",
@@ -42,6 +50,7 @@ export const STUDIO_GARMENTS: StudioGarmentOption[] = [
     name: "Polar Fleece Hoodie",
     price: 54,
     silhouette: "Double-Lined Pullover",
+    image: "/images/rag-rail/hoodie-paisley-front.webp",
   },
   {
     id: "top-shirt",
@@ -49,6 +58,7 @@ export const STUDIO_GARMENTS: StudioGarmentOption[] = [
     name: "Mandarin Atelier Shirt",
     price: 68,
     silhouette: "Crisp Stand Collar",
+    image: "/images/studio-white-shirt.jpg",
   },
   {
     id: "bot-pleated",
@@ -56,6 +66,7 @@ export const STUDIO_GARMENTS: StudioGarmentOption[] = [
     name: "Pleated Samurai Trouser",
     price: 58,
     silhouette: "Wide Tailored Taper",
+    image: trousersPhoto,
   },
   {
     id: "bot-cargo",
@@ -63,6 +74,23 @@ export const STUDIO_GARMENTS: StudioGarmentOption[] = [
     name: "Articulated Tech Cargo",
     price: 74,
     silhouette: "Multi-Pocket Utility",
+    image: trousersPhoto,
+  },
+  {
+    id: "shoe-court",
+    slot: "shoes",
+    name: "Everyday Court Sneaker",
+    price: 74,
+    silhouette: "Low-Profile Court Shoe",
+    image: PRODUCT_PHOTOS.sneakerWhite,
+  },
+  {
+    id: "shoe-runner",
+    slot: "shoes",
+    name: "Studio Runner",
+    price: 82,
+    silhouette: "Cushioned Daily Runner",
+    image: PRODUCT_PHOTOS.sneakerClassic,
   },
 ];
 

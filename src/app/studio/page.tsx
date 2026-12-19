@@ -13,10 +13,12 @@ export default function StudioPage() {
     outerwear,
     top,
     bottom,
+    shoes,
     setCap,
     setOuterwear,
     setTop,
     setBottom,
+    setShoes,
     updateSlotFabric,
     totalPrice,
     buildOutfit,
@@ -63,6 +65,7 @@ export default function StudioPage() {
             outerwear={outerwear}
             top={top}
             bottom={bottom}
+            shoes={shoes}
           />
         </div>
         <div className="lg:col-span-7">
@@ -71,10 +74,12 @@ export default function StudioPage() {
             outerwear={outerwear}
             top={top}
             bottom={bottom}
+            shoes={shoes}
             onSelectCap={setCap}
             onSelectOuterwear={setOuterwear}
             onSelectTop={setTop}
             onSelectBottom={setBottom}
+            onSelectShoes={setShoes}
             onChangeFabric={updateSlotFabric}
           />
         </div>
@@ -82,7 +87,7 @@ export default function StudioPage() {
 
       <StudioSummaryBar
         totalPrice={totalPrice}
-        items={[cap, outerwear, top, bottom]}
+        items={[cap, outerwear, top, bottom, shoes]}
         onSaveLook={handleSaveLook}
         onAddLookToCart={handleAddLookToCart}
       />
