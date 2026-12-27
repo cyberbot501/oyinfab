@@ -125,14 +125,17 @@ const LEGACY_ORDERS: Order[] = [
 
 function convertOutfit(outfit?: StudioOutfit): StudioOutfit | undefined {
   if (!outfit) return undefined;
-  const convertItem = (item: StudioSelectionItem | null | undefined) => item ? { ...item, price: convertLegacyUsdToNgn(item.price) } : item;
+  const convertItem = (item: StudioSelectionItem) => ({
+    ...item,
+    price: convertLegacyUsdToNgn(item.price),
+  });
   return {
     ...outfit,
-    cap: convertItem(outfit.cap),
-    outerwear: convertItem(outfit.outerwear),
+    cap: outfit.cap ? convertItem(outfit.cap) : null,
+    outerwear: outfit.outerwear ? convertItem(outfit.outerwear) : null,
     top: convertItem(outfit.top),
     bottom: convertItem(outfit.bottom),
-    shoes: convertItem(outfit.shoes),
+    shoes: outfit.shoes ? convertItem(outfit.shoes) : undefined,
     totalPrice: convertLegacyUsdToNgn(outfit.totalPrice),
   };
 }

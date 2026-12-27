@@ -7,6 +7,7 @@ import type {
   Order,
   OrderStatus,
   PaymentMethod,
+  StudioOutfit,
   WalletTransaction,
 } from "@/types";
 
@@ -29,7 +30,15 @@ export const orderService = {
       return (data ?? []).map((row) => ({
         id: row.id, orderNumber: row.order_number, customerId: row.customer_id ?? "",
         customerName: row.customer_name, customerEmail: row.customer_email, customerPhone: row.customer_phone ?? undefined,
-        items: (row.order_items ?? []).map((item) => ({ productId: item.product_id, name: item.name, size: item.size as Order["items"][number]["size"], colorName: item.color_name, quantity: item.quantity, unitPrice: Number(item.unit_price), customOutfit: item.custom_outfit ?? undefined })),
+        items: ((row.order_items ?? []) as Array<Record<string, unknown>>).map((item) => ({
+          productId: String(item.product_id),
+          name: String(item.name),
+          size: String(item.size) as Order["items"][number]["size"],
+          colorName: String(item.color_name),
+          quantity: Number(item.quantity),
+          unitPrice: Number(item.unit_price),
+          customOutfit: item.custom_outfit == null ? undefined : item.custom_outfit as StudioOutfit,
+        })),
         subtotal: Number(row.subtotal), shippingFee: Number(row.shipping_fee), total: Number(row.total),
         status: row.status as OrderStatus, walletTxId: row.wallet_transaction_id ?? "", shippingAddress: row.shipping_address,
         trackingNumber: row.tracking_number ?? undefined, trackingUrl: row.tracking_url ?? undefined, createdAt: row.created_at,
@@ -96,7 +105,15 @@ export const orderService = {
       const order: Order = {
         id: String(rawOrder.id), orderNumber: String(rawOrder.orderNumber), customerId: String(rawOrder.customerId),
         customerName: String(rawOrder.customerName), customerEmail: String(rawOrder.customerEmail), customerPhone: typeof rawOrder.customerPhone === "string" ? rawOrder.customerPhone : undefined,
-        items: ((rawOrder.items ?? []) as Array<Record<string, unknown>>).map((item) => ({ productId: String(item.productId), name: String(item.name), size: String(item.size) as Order["items"][number]["size"], colorName: String(item.colorName), quantity: Number(item.quantity), unitPrice: Number(item.unitPrice), customOutfit: item.customOutfit ?? undefined })),
+        items: ((rawOrder.items ?? []) as Array<Record<string, unknown>>).map((item) => ({
+          productId: String(item.productId),
+          name: String(item.name),
+          size: String(item.size) as Order["items"][number]["size"],
+          colorName: String(item.colorName),
+          quantity: Number(item.quantity),
+          unitPrice: Number(item.unitPrice),
+          customOutfit: item.customOutfit == null ? undefined : item.customOutfit as StudioOutfit,
+        })),
         subtotal: Number(rawOrder.subtotal), shippingFee: Number(rawOrder.shippingFee), total: Number(rawOrder.total),
         status: rawOrder.status as OrderStatus, walletTxId: typeof rawOrder.walletTxId === "string" ? rawOrder.walletTxId : undefined, shippingAddress: String(rawOrder.shippingAddress), createdAt: String(rawOrder.createdAt),
       };
