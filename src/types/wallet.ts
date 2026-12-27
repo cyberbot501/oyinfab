@@ -8,7 +8,7 @@ export interface WalletTransaction {
   orderId?: string;
   userId: string;
   amount: number;
-  currency: "USD";
+  currency: "NGN";
   method: PaymentMethod;
   status: WalletTransactionStatus;
   description: string;

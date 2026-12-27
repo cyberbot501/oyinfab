@@ -29,6 +29,7 @@ function ProductDetailContent({ product }: { product: Product }) {
     }
   );
   const [quantity, setQuantity] = useState(1);
+  const outOfStock = product.stock <= 0;
 
   function handleAddToCart() {
     addItem({
@@ -83,6 +84,8 @@ function ProductDetailContent({ product }: { product: Product }) {
             />
           </div>
 
+          {outOfStock && <p className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700"><span className="h-2 w-2 rounded-full bg-red-600" aria-hidden="true" />Out of stock</p>}
+
           <p className="text-sm leading-relaxed text-[#756d65]">
             {product.description}
           </p>
@@ -121,10 +124,11 @@ function ProductDetailContent({ product }: { product: Product }) {
             size="lg"
             variant="gold"
             onClick={handleAddToCart}
+            disabled={outOfStock}
             className="w-full font-bold"
           >
             <ShoppingBag className="h-4 w-4" />
-            Add to cart
+            {outOfStock ? "Out of stock" : "Add to cart"}
           </Button>
         </div>
       </div>

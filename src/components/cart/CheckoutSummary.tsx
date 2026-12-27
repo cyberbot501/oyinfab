@@ -7,8 +7,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
 import { useProducts } from "@/hooks/useProducts";
 import { checkoutSchema } from "@/lib/validations/checkout";
-import type { PaymentMethod } from "@/types";
 import { formatCurrencyExact } from "@/utils/format";
+import { FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE } from "@/config/money";
 
 export function CheckoutSummary() {
   const router = useRouter();
@@ -25,12 +25,10 @@ export function CheckoutSummary() {
   const [shippingAddress, setShippingAddress] = useState(
     "418 Mercer St, Suite 4B, New York, NY 10013"
   );
-  const [paymentMethod, setPaymentMethod] =
-    useState<PaymentMethod>("Oyin Wallet");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const shippingFee = subtotal >= 120 || subtotal === 0 ? 0 : 14;
+  const shippingFee = subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0 ? 0 : STANDARD_SHIPPING_FEE;
   const total = subtotal + shippingFee;
 
   async function handleCheckout(e: React.FormEvent) {
@@ -45,7 +43,6 @@ export function CheckoutSummary() {
       customerName,
       customerEmail,
       shippingAddress,
-      paymentMethod,
     });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Check checkout details");
@@ -53,18 +50,40 @@ export function CheckoutSummary() {
     }
 
     setSubmitting(true);
+    // Open a blank tab during the click gesture so popup blockers allow WhatsApp
+    // to open after the order summary has been returned by the server.
+    const whatsappTab = window.open("about:blank", "_blank");
     try {
-      const { transaction } = await placeOrder({
+      const order = await placeOrder({
         customerId: user?.id ?? "usr-guest",
         customerName: parsed.data.customerName,
         customerEmail: parsed.data.customerEmail,
         shippingAddress: parsed.data.shippingAddress,
-        paymentMethod: parsed.data.paymentMethod,
         items,
       });
+      const itemsText = order.items.map((item) =>
+        `• ${item.name} / ${item.colorName} / ${item.size} × ${item.quantity} — ${formatCurrencyExact(item.unitPrice * item.quantity)}`
+      ).join("\n");
+      const message = [
+        `Hello Oyinfab, I’d like to confirm order ${order.orderNumber}.`,
+        "",
+        "Order summary:",
+        itemsText,
+        "",
+        `Subtotal: ${formatCurrencyExact(order.subtotal)}`,
+        `Delivery: ${order.shippingFee === 0 ? "FREE" : formatCurrencyExact(order.shippingFee)}`,
+        `Total: ${formatCurrencyExact(order.total)}`,
+        `Name: ${order.customerName}`,
+        `Email: ${order.customerEmail}`,
+        `Delivery address: ${order.shippingAddress}`,
+      ].join("\n");
+      const adminWhatsApp = process.env.NEXT_PUBLIC_WHATSAPP_ORDER_TO ?? "2349074572564";
+      const whatsappUrl = `https://wa.me/${adminWhatsApp.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
+      if (whatsappTab) whatsappTab.location.href = whatsappUrl;
       clearCart();
-      router.push(`/wallet/${transaction.id}`);
+      router.push(`/account?order=${encodeURIComponent(order.orderNumber)}`);
     } catch (err) {
+      whatsappTab?.close();
       setError(err instanceof Error ? err.message : "Checkout failed");
     } finally {
       setSubmitting(false);
@@ -144,23 +163,8 @@ export function CheckoutSummary() {
             required
           />
         </div>
-        <div>
-          <label className="mb-1 block font-mono text-[10px] font-bold tracking-wider text-[#302b27] uppercase">
-            Payment Method
-          </label>
-          <select
-            value={paymentMethod}
-            onChange={(e) =>
-              setPaymentMethod(e.target.value as PaymentMethod)
-            }
-            className="h-10 w-full rounded-xl border border-[#e2d9d0] bg-white px-3 text-sm"
-          >
-            <option value="Oyin Wallet">Oyin Wallet</option>
-            <option value="Card Express">Card Express</option>
-            <option value="Bank Transfer">Bank Transfer</option>
-          </select>
-        </div>
       </div>
+      <p className="text-xs leading-relaxed text-[#756d65]">After you place the order, WhatsApp will open with your order summary addressed to Oyinfab. Review it and tap Send. We’ll also email the order details to you.</p>
 
       <Button
         type="submit"
@@ -168,8 +172,8 @@ export function CheckoutSummary() {
         className="w-full"
       >
         {submitting
-          ? "Authorizing Wallet..."
-          : `Proceed to Wallet Checkout • ${formatCurrencyExact(total)}`}
+          ? "Submitting order..."
+          : `Checkout • ${formatCurrencyExact(total)}`}
       </Button>
     </form>
   );

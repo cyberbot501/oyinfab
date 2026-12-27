@@ -2,23 +2,35 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Plus, Trash2 } from "lucide-react";
+import { Eye, EyeOff, PackageX, Plus, Trash2 } from "lucide-react";
 import { ProductFormModal } from "@/components/admin/ProductFormModal";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { DataTable, type DataColumn } from "@/components/ui/DataTable";
 import { useCategories } from "@/hooks/useCategories";
+import { useCollections } from "@/hooks/useCollections";
 import { useProducts } from "@/hooks/useProducts";
 import type { Product, ProductInput } from "@/types";
 import { formatCurrencyExact } from "@/utils/format";
 
 export default function AdminProductsPage() {
-  const { products, createProduct, deleteProduct } = useProducts();
+  const { products, createProduct, updateProduct, deleteProduct } = useProducts(true);
   const { categories } = useCategories();
+  const { collections } = useCollections();
   const [modalOpen, setModalOpen] = useState(false);
+  const [actionError, setActionError] = useState("");
 
-  async function handleCreate(values: ProductInput) {
-    await createProduct(values);
+  async function runAction(action: () => Promise<unknown>) {
+    setActionError("");
+    try {
+      await action();
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Product action failed.");
+    }
+  }
+
+  async function handleCreate(values: ProductInput, imageFile?: File) {
+    await createProduct(values, imageFile);
   }
 
   const columns: DataColumn<Product>[] = [
@@ -48,13 +60,18 @@ export default function AdminProductsPage() {
       ),
     },
     {
+      key: "collection",
+      header: "Collection",
+      render: (row) => (
+        <Badge tone="outline">
+          {collections.find((collection) => collection.slug === row.collectionSlug)?.title ?? "—"}
+        </Badge>
+      ),
+    },
+    {
       key: "price",
       header: "Price",
-      render: (row) => (
-        <span className="font-mono font-bold">
-          {formatCurrencyExact(row.price)}
-        </span>
-      ),
+      render: (row) => <div className="font-mono text-xs"><span className="font-bold">{formatCurrencyExact(row.price)}</span>{row.originalPrice && <span className="ml-2 text-[#867d74] line-through">{formatCurrencyExact(row.originalPrice)}</span>}</div>,
     },
     {
       key: "stock",
@@ -64,6 +81,11 @@ export default function AdminProductsPage() {
           {row.stock} units
         </Badge>
       ),
+    },
+    {
+      key: "visibility",
+      header: "Store status",
+      render: (row) => <Badge tone={row.active === false ? "outline" : row.stock === 0 ? "warn" : "success"}>{row.active === false ? "Inactive" : row.stock === 0 ? "Out of stock" : "Active"}</Badge>,
     },
     {
       key: "actions",
@@ -77,9 +99,18 @@ export default function AdminProductsPage() {
             </Button>
           </Link>
           <Button
+            variant="outline"
+            size="xs"
+            onClick={() => void runAction(() => updateProduct(row.id, { active: row.active === false }))}
+            aria-label={row.active === false ? `Activate ${row.name}` : `Deactivate ${row.name}`}
+          >
+            {row.active === false ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+          </Button>
+          {row.stock > 0 && <Button variant="outline" size="xs" onClick={() => void runAction(() => updateProduct(row.id, { stock: 0 }))} aria-label={`Mark ${row.name} out of stock`}><PackageX className="h-3.5 w-3.5" /></Button>}
+          <Button
             variant="danger"
             size="xs"
-            onClick={() => void deleteProduct(row.id)}
+            onClick={() => { if (window.confirm(`Delete ${row.name}?`)) void runAction(() => deleteProduct(row.id)); }}
             aria-label={`Delete ${row.name}`}
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -107,6 +138,8 @@ export default function AdminProductsPage() {
         </Button>
       </div>
 
+      {actionError && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</p>}
+
       <DataTable
         data={products}
         columns={columns}
@@ -117,6 +150,7 @@ export default function AdminProductsPage() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         categories={categories}
+        collections={collections}
         onSubmit={handleCreate}
       />
     </div>

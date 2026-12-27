@@ -5,7 +5,11 @@ export type OrderStatus =
   | "Pending"
   | "Processing"
   | "Shipped"
-  | "Delivered";
+  | "In Transit"
+  | "Out for Delivery"
+  | "Delivered"
+  | "Completed"
+  | "Cancelled";
 
 export interface CartItem {
   id: string;
@@ -39,12 +43,15 @@ export interface Order {
   customerId: string;
   customerName: string;
   customerEmail: string;
+  customerPhone?: string;
   items: OrderItem[];
   subtotal: number;
   shippingFee: number;
   total: number;
   status: OrderStatus;
-  walletTxId: string;
+  walletTxId?: string;
   shippingAddress: string;
+  trackingNumber?: string;
+  trackingUrl?: string;
   createdAt: string;
 }

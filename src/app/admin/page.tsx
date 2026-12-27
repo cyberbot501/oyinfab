@@ -10,10 +10,11 @@ import type { Order } from "@/types";
 import { formatCurrencyExact, formatShortDate } from "@/utils/format";
 
 export default function AdminOverviewPage() {
-  const { products, orders } = useProducts();
+  const { products, orders, loadError } = useProducts(true);
 
   const totalRevenue = orders.reduce((sum, o) => sum + o.total, 0);
-  const lowStock = products.filter((p) => p.stock <= 15);
+  const activeProducts = products.filter((product) => product.active !== false);
+  const lowStock = activeProducts.filter((p) => p.stock <= 15);
 
   const orderColumns: DataColumn<Order>[] = [
     {
@@ -46,7 +47,7 @@ export default function AdminOverviewPage() {
       key: "status",
       header: "Status",
       render: (row) => (
-        <Badge tone={row.status === "Delivered" ? "success" : "gold"}>
+        <Badge tone={row.status === "Cancelled" ? "danger" : row.status === "Delivered" || row.status === "Completed" ? "success" : "gold"}>
           {row.status}
         </Badge>
       ),
@@ -74,6 +75,8 @@ export default function AdminOverviewPage() {
         </p>
       </div>
 
+      {loadError && <div role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">The dashboard could not load all Supabase data. Check the project URL and keys, then confirm the SQL setup has been run. {loadError}</div>}
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Total Revenue"
@@ -83,7 +86,7 @@ export default function AdminOverviewPage() {
         />
         <StatCard
           label="Active Products"
-          value={String(products.length)}
+          value={String(activeProducts.length)}
           icon={<Package className="h-4 w-4" />}
           accent="blue"
         />
@@ -95,8 +98,8 @@ export default function AdminOverviewPage() {
         />
         <StatCard
           label="Low Stock Alerts"
-          value={String(lowStock.length)}
-          hint="Items with <= 15 units"
+          value={String(activeProducts.filter((product) => product.stock === 0).length)}
+          hint={`${lowStock.length} products at 15 units or fewer`}
           icon={<AlertTriangle className="h-4 w-4" />}
           accent="gold"
         />

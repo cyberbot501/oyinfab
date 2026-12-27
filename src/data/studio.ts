@@ -1,9 +1,10 @@
 import type { StudioFabric, StudioGarmentOption } from "@/types";
 import { PRODUCT_PHOTOS } from "@/data/products";
+import { convertLegacyUsdToNgn } from "@/config/money";
 
 const trousersPhoto = "https://images.unsplash.com/photo-1708523842501-800cd1c7505e?auto=format&fit=crop&w=1200&q=85";
 
-export const STUDIO_GARMENTS: StudioGarmentOption[] = [
+const LEGACY_STUDIO_GARMENTS: StudioGarmentOption[] = [
   {
     id: "cap-apex",
     slot: "cap",
@@ -93,6 +94,11 @@ export const STUDIO_GARMENTS: StudioGarmentOption[] = [
     image: PRODUCT_PHOTOS.sneakerClassic,
   },
 ];
+
+export const STUDIO_GARMENTS: StudioGarmentOption[] = LEGACY_STUDIO_GARMENTS.map((garment) => ({
+  ...garment,
+  price: convertLegacyUsdToNgn(garment.price),
+}));
 
 export const STUDIO_SWATCHES = [
   { name: "Porcelain White", hex: "#ffffff" },

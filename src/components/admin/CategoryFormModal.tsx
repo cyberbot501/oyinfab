@@ -185,7 +185,7 @@ export function CategoryFormModal({
       open={open}
       onClose={onClose}
       title={initialCategory ? `Edit ${initialCategory.name}` : "Create Category"}
-      subtitle="Manage storefront circular category pills and showcase cards"
+      subtitle="Manage product categories and their storefront showcase copy"
     >
       {open && (
         <CategoryFormBody

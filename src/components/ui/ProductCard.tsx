@@ -24,6 +24,8 @@ export function ProductCard({
   onQuickAdd,
   compact = false,
 }: ProductCardProps) {
+  const outOfStock = product.stock <= 0;
+
   return (
     <motion.article
       whileHover={{ y: -4 }}
@@ -32,7 +34,12 @@ export function ProductCard({
     >
       {/* Edge-to-edge photo area fills the card width and height. */}
       <div className="absolute top-3 right-3 left-3 z-10 flex items-center justify-between">
-        {product.badge ? (
+        {outOfStock ? (
+          <Badge tone="danger" className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] font-bold">
+            <span className="h-1.5 w-1.5 rounded-full bg-red-600" aria-hidden="true" />
+            Out of stock
+          </Badge>
+        ) : product.badge ? (
           <Badge tone="gold" className="px-2.5 py-0.5 text-[10px] font-bold">
             {product.badge}
           </Badge>
@@ -104,13 +111,12 @@ export function ProductCard({
             <Button
               type="button"
               size="xs"
-              variant="primary"
+              variant={outOfStock ? "outline" : "primary"}
+              disabled={outOfStock}
               onClick={() => onQuickAdd(product)}
               className="gap-0.5 px-2 text-[10px] sm:px-2.5 sm:text-[11px]"
             >
-              <span className="sm:hidden">Add</span>
-              <span className="hidden sm:inline">Add to Cart</span>
-              <ChevronRight className="h-3 w-3 text-[#f4efe8]" />
+              {outOfStock ? <span>Sold out</span> : <><span className="sm:hidden">Add</span><span className="hidden sm:inline">Add to Cart</span><ChevronRight className="h-3 w-3 text-[#f4efe8]" /></>}
             </Button>
           ) : (
             <Link

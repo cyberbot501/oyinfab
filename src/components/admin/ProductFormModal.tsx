@@ -7,6 +7,7 @@ import { BRAND_COLORS } from "@/data/products";
 import { productFormSchema } from "@/lib/validations/product";
 import type {
   Category,
+  Collection,
   GarmentType,
   Product,
   ProductInput,
@@ -17,8 +18,9 @@ interface ProductFormModalProps {
   open: boolean;
   onClose: () => void;
   categories: Category[];
+  collections: Collection[];
   initialProduct?: Product;
-  onSubmit: (values: ProductInput) => Promise<void>;
+  onSubmit: (values: ProductInput, imageFile?: File) => Promise<void>;
 }
 
 const CLOTHING_SIZES: ProductSize[] = ["XS", "S", "M", "L", "XL"];
@@ -27,6 +29,7 @@ const SHOE_SIZES: ProductSize[] = ["38", "39", "40", "41", "42", "43", "44", "45
 
 function ProductFormBody({
   categories,
+  collections,
   initialProduct,
   onClose,
   onSubmit,
@@ -41,15 +44,15 @@ function ProductFormBody({
       "Crafted for Oyinfab Winter Gold collection."
   );
   const [image, setImage] = useState(initialProduct?.image ?? "");
+  const [imageFile, setImageFile] = useState<File>();
   const [categoryId, setCategoryId] = useState(
     initialProduct?.categoryId ?? categories[0]?.id ?? "hoodie"
   );
-  const [price, setPrice] = useState(String(initialProduct?.price ?? 48));
-  const [originalPrice, setOriginalPrice] = useState(
-    initialProduct?.originalPrice
-      ? String(initialProduct.originalPrice)
-      : "64"
-  );
+  const [collectionSlug, setCollectionSlug] = useState(initialProduct?.collectionSlug ?? "");
+  const [price, setPrice] = useState(String(initialProduct?.price ?? 67_200));
+  const [discountPercent, setDiscountPercent] = useState(initialProduct?.originalPrice
+    ? String(Math.round((1 - initialProduct.price / initialProduct.originalPrice) * 100))
+    : "0");
   const [badge, setBadge] = useState(initialProduct?.badge ?? "New");
   const [garmentType, setGarmentType] = useState<GarmentType>(
     initialProduct?.garmentType ?? "hoodie"
@@ -59,6 +62,7 @@ function ProductFormBody({
   );
   const [stock, setStock] = useState(String(initialProduct?.stock ?? 24));
   const [featured, setFeatured] = useState(initialProduct?.featured ?? true);
+  const [active, setActive] = useState(initialProduct?.active !== false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const availableSizes = garmentType === "shoe"
@@ -76,6 +80,14 @@ function ProductFormBody({
   async function handleFormSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!Number.isFinite(Number(discountPercent)) || Number(discountPercent) < 0 || Number(discountPercent) > 90) {
+      setError("Discount must be between 0% and 90%.");
+      return;
+    }
+    if (imageFile && imageFile.size > 8 * 1024 * 1024) {
+      setError("Product images must be 8 MB or smaller.");
+      return;
+    }
 
     const parsed = productFormSchema.safeParse({
       name,
@@ -84,13 +96,15 @@ function ProductFormBody({
       description,
       image: image.trim() || undefined,
       categoryId,
+      collectionSlug: collectionSlug || undefined,
       price: Number(price),
-      originalPrice: originalPrice ? Number(originalPrice) : undefined,
+      originalPrice: Number(discountPercent) > 0 ? Number((Number(price) / (1 - Number(discountPercent) / 100)).toFixed(2)) : undefined,
       badge: badge.trim() || undefined,
       garmentType,
       sizes,
       stock: Number(stock),
       featured,
+      active,
     });
 
     if (!parsed.success) {
@@ -107,7 +121,7 @@ function ProductFormBody({
           BRAND_COLORS.samuraiBlue,
           BRAND_COLORS.obsidianBlack,
         ],
-      });
+      }, imageFile);
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save product");
@@ -149,6 +163,22 @@ function ProductFormBody({
             required
           />
         </div>
+      </div>
+
+      <div>
+        <label className="mb-1 block font-mono text-[10px] font-bold text-[#302b27] uppercase">
+          Editorial Collection
+        </label>
+        <select
+          value={collectionSlug}
+          onChange={(e) => setCollectionSlug(e.target.value)}
+          className="h-10 w-full rounded-xl border border-[#e2d9d0] px-3 text-sm"
+        >
+          <option value="">No collection</option>
+          {collections.filter((collection) => collection.active).map((collection) => (
+            <option key={collection.id} value={collection.slug}>{collection.title}</option>
+          ))}
+        </select>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
@@ -223,7 +253,7 @@ function ProductFormBody({
       <div className="grid grid-cols-3 gap-3">
         <div>
           <label className="mb-1 block font-mono text-[10px] font-bold text-[#302b27] uppercase">
-            Price ($)
+            Price (₦)
           </label>
           <input
             type="number"
@@ -235,12 +265,15 @@ function ProductFormBody({
         </div>
         <div>
           <label className="mb-1 block font-mono text-[10px] font-bold text-[#302b27] uppercase">
-            Compare ($)
+            Discount (%)
           </label>
           <input
             type="number"
-            value={originalPrice}
-            onChange={(e) => setOriginalPrice(e.target.value)}
+            value={discountPercent}
+            onChange={(e) => setDiscountPercent(e.target.value)}
+            min="0"
+            max="90"
+            step="1"
             className="h-10 w-full rounded-xl border border-[#e2d9d0] px-3 text-sm"
           />
         </div>
@@ -295,7 +328,7 @@ function ProductFormBody({
 
       <div>
         <label className="mb-1 block font-mono text-[10px] font-bold text-[#302b27] uppercase">
-          Product Photo Path
+          Product photo
         </label>
         <input
           type="text"
@@ -304,6 +337,10 @@ function ProductFormBody({
           placeholder="/images/products/item-name.webp"
           className="h-10 w-full rounded-xl border border-[#e2d9d0] px-3 text-sm"
         />
+        <label className="mt-2 flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-[#cfc4b8] bg-[#faf8f5] px-3 py-3 text-xs font-semibold text-[#514941]">
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="min-w-0 flex-1 text-xs" onChange={(event) => setImageFile(event.target.files?.[0])} />
+        </label>
+        <p className="mt-1 text-[10px] text-[#756d65]">Upload to Supabase Storage (max 8 MB). The image URL is saved on this product.</p>
       </div>
 
       <label className="flex items-center gap-2 text-xs font-semibold text-[#24211e]">
@@ -313,6 +350,10 @@ function ProductFormBody({
           onChange={(e) => setFeatured(e.target.checked)}
         />
         Featured on Landing Showcase
+      </label>
+      <label className="flex items-center gap-2 text-xs font-semibold text-[#24211e]">
+        <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
+        Visible in the storefront
       </label>
 
       <div className="flex justify-end gap-2 pt-2">
@@ -335,6 +376,7 @@ export function ProductFormModal({
   open,
   onClose,
   categories,
+  collections,
   initialProduct,
   onSubmit,
 }: ProductFormModalProps) {
@@ -349,6 +391,7 @@ export function ProductFormModal({
         <ProductFormBody
           key={initialProduct?.id ?? "new-product"}
           categories={categories}
+          collections={collections}
           initialProduct={initialProduct}
           onClose={onClose}
           onSubmit={onSubmit}

@@ -1,4 +1,5 @@
 import type { Product, ProductColor } from "@/types";
+import { convertLegacyUsdToNgn } from "@/config/money";
 
 // Product photography from Unsplash (Unsplash License). Original photo pages:
 // unsplash.com/photos/black-and-white-fitted-cap-ayW4TZeV2rE
@@ -48,7 +49,7 @@ export const BRAND_COLORS: Record<string, ProductColor> = {
   },
 };
 
-export const INITIAL_PRODUCTS: Product[] = [
+const LEGACY_PRODUCTS: Product[] = [
   {
     id: "midnight-void",
     sku: "OYN-HD-01",
@@ -278,7 +279,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     stock: 20,
     featured: true,
-    collectionSlug: "porcelain-atelier",
+    collectionSlug: "corporate-wear",
     image: PRODUCT_PHOTOS.shirt,
   },
   {
@@ -300,7 +301,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     stock: 11,
     featured: false,
-    collectionSlug: "cobalt-motion",
+    collectionSlug: "corporate-wear",
     image: PRODUCT_PHOTOS.shirt,
   },
   {
@@ -323,7 +324,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     stock: 7,
     featured: false,
-    collectionSlug: "winter-gold",
+    collectionSlug: "corporate-wear",
     image: PRODUCT_PHOTOS.shirt,
   },
   {
@@ -392,7 +393,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     stock: 15,
     featured: true,
-    collectionSlug: "porcelain-atelier",
+    collectionSlug: "corporate-wear",
     image: PRODUCT_PHOTOS.dress,
   },
   {
@@ -455,5 +456,11 @@ export const INITIAL_PRODUCTS: Product[] = [
     collectionSlug: "cobalt-motion",
   },
 ];
+
+export const INITIAL_PRODUCTS: Product[] = LEGACY_PRODUCTS.map((product) => ({
+  ...product,
+  price: convertLegacyUsdToNgn(product.price),
+  originalPrice: product.originalPrice === undefined ? undefined : convertLegacyUsdToNgn(product.originalPrice),
+}));
 
 

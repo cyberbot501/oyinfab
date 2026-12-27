@@ -1,6 +1,7 @@
-import type { Order, WalletTransaction } from "@/types";
+import type { Order, StudioOutfit, StudioSelectionItem, WalletTransaction } from "@/types";
+import { convertLegacyUsdToNgn } from "@/config/money";
 
-export const INITIAL_ORDERS: Order[] = [
+const LEGACY_ORDERS: Order[] = [
   {
     id: "ord-1001",
     orderNumber: "OYN-2026-1001",
@@ -122,14 +123,36 @@ export const INITIAL_ORDERS: Order[] = [
   },
 ];
 
-export const INITIAL_WALLET_TRANSACTIONS: WalletTransaction[] = [
+function convertOutfit(outfit?: StudioOutfit): StudioOutfit | undefined {
+  if (!outfit) return undefined;
+  const convertItem = (item: StudioSelectionItem | null | undefined) => item ? { ...item, price: convertLegacyUsdToNgn(item.price) } : item;
+  return {
+    ...outfit,
+    cap: convertItem(outfit.cap),
+    outerwear: convertItem(outfit.outerwear),
+    top: convertItem(outfit.top),
+    bottom: convertItem(outfit.bottom),
+    shoes: convertItem(outfit.shoes),
+    totalPrice: convertLegacyUsdToNgn(outfit.totalPrice),
+  };
+}
+
+export const INITIAL_ORDERS: Order[] = LEGACY_ORDERS.map((order) => ({
+  ...order,
+  items: order.items.map((item) => ({ ...item, unitPrice: convertLegacyUsdToNgn(item.unitPrice), customOutfit: convertOutfit(item.customOutfit) })),
+  subtotal: convertLegacyUsdToNgn(order.subtotal),
+  shippingFee: convertLegacyUsdToNgn(order.shippingFee),
+  total: convertLegacyUsdToNgn(order.total),
+}));
+
+const LEGACY_WALLET_TRANSACTIONS: WalletTransaction[] = [
   {
     id: "wtx-9001",
     reference: "OYN-PAY-9001",
     orderId: "ord-1001",
     userId: "usr-cust-01",
     amount: 80,
-    currency: "USD",
+    currency: "NGN",
     method: "Oyin Wallet",
     status: "settled",
     description: "Order OYN-2026-1001 • Polar Fleece + Deep Mariner",
@@ -141,7 +164,7 @@ export const INITIAL_WALLET_TRANSACTIONS: WalletTransaction[] = [
     orderId: "ord-1002",
     userId: "usr-cust-02",
     amount: 248,
-    currency: "USD",
+    currency: "NGN",
     method: "Card Express",
     status: "authorized",
     description: "Custom Mannequin Studio Outfit • Samurai Cobalt Kit",
@@ -153,10 +176,16 @@ export const INITIAL_WALLET_TRANSACTIONS: WalletTransaction[] = [
     orderId: "ord-1003",
     userId: "usr-cust-01",
     amount: 176,
-    currency: "USD",
+    currency: "NGN",
     method: "Oyin Wallet",
     status: "settled",
     description: "Order OYN-2026-1003 • Kintsugi Overshirt x2",
     createdAt: "2026-11-28T17:45:00Z",
   },
 ];
+
+export const INITIAL_WALLET_TRANSACTIONS: WalletTransaction[] = LEGACY_WALLET_TRANSACTIONS.map((transaction) => ({
+  ...transaction,
+  amount: convertLegacyUsdToNgn(transaction.amount),
+  currency: "NGN",
+}));

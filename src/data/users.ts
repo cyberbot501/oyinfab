@@ -1,6 +1,7 @@
-import type { EditorialCollection, User } from "@/types";
+import type { Collection, User } from "@/types";
+import { convertLegacyUsdToNgn } from "@/config/money";
 
-export const INITIAL_USERS: User[] = [
+const LEGACY_USERS: User[] = [
   {
     id: "usr-admin-01",
     name: "Oyinade Balogun",
@@ -30,7 +31,12 @@ export const INITIAL_USERS: User[] = [
   },
 ];
 
-export const EDITORIAL_COLLECTIONS: EditorialCollection[] = [
+export const INITIAL_USERS: User[] = LEGACY_USERS.map((user) => ({
+  ...user,
+  walletBalance: convertLegacyUsdToNgn(user.walletBalance),
+}));
+
+export const EDITORIAL_COLLECTIONS: Collection[] = [
   {
     id: "col-01",
     slug: "winter-gold",
@@ -39,7 +45,8 @@ export const EDITORIAL_COLLECTIONS: EditorialCollection[] = [
     description:
       "540GSM thermal fleece, brushed gold hardware, and crisp porcelain white layering pieces.",
     accentHex: "#bd6f4d",
-    pieceCount: 6,
+    displayOrder: 1,
+    active: true,
   },
   {
     id: "col-02",
@@ -49,7 +56,8 @@ export const EDITORIAL_COLLECTIONS: EditorialCollection[] = [
     description:
       "Deep Samurai Blue silhouettes crafted for high-mobility city living and clean graphic contrast.",
     accentHex: "#514840",
-    pieceCount: 5,
+    displayOrder: 2,
+    active: true,
   },
   {
     id: "col-03",
@@ -59,7 +67,8 @@ export const EDITORIAL_COLLECTIONS: EditorialCollection[] = [
     description:
       "Minimalist crisp white shirts, Supima tees, and draped tailoring trimmed in obsidian & gold.",
     accentHex: "#302b27",
-    pieceCount: 5,
+    displayOrder: 3,
+    active: true,
   },
   {
     id: "col-04",
@@ -69,12 +78,7 @@ export const EDITORIAL_COLLECTIONS: EditorialCollection[] = [
     description:
       "Polished shirts and considered tailoring for office days, client meetings, and everything after.",
     accentHex: "#756d65",
-    pieceCount: 4,
-    productIds: [
-      "atelier-poplin-shirt",
-      "cobalt-utility-shirt",
-      "obsidian-mandarin-shirt",
-      "ryu-wrap-dress",
-    ],
+    displayOrder: 4,
+    active: true,
   },
 ];

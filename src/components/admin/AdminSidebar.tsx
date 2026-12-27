@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Grid2X2,
   FolderKanban,
   LayoutDashboard,
   Package,
@@ -15,6 +16,7 @@ const ADMIN_NAV = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/categories", label: "Categories", icon: FolderKanban },
+  { href: "/admin/collections", label: "Collections", icon: Grid2X2 },
   { href: "/admin/orders", label: "Orders & Studio", icon: ShoppingCart },
   { href: "/admin/customers", label: "Customers", icon: Users },
 ];

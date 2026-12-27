@@ -6,27 +6,50 @@ import type { OrderStatus } from "@/types";
 
 interface OrderStatusUpdaterProps {
   currentStatus: OrderStatus;
-  onUpdate: (status: OrderStatus) => Promise<void>;
+  currentTrackingNumber?: string;
+  currentTrackingUrl?: string;
+  onUpdate: (status: OrderStatus, tracking: { trackingNumber: string; trackingUrl: string }) => Promise<void>;
 }
 
 const STATUSES: OrderStatus[] = [
   "Pending",
   "Processing",
   "Shipped",
+  "In Transit",
+  "Out for Delivery",
   "Delivered",
+  "Completed",
+  "Cancelled",
 ];
 
 export function OrderStatusUpdater({
   currentStatus,
+  currentTrackingNumber = "",
+  currentTrackingUrl = "",
   onUpdate,
 }: OrderStatusUpdaterProps) {
   const [selected, setSelected] = useState<OrderStatus>(currentStatus);
+  const [trackingNumber, setTrackingNumber] = useState(currentTrackingNumber);
+  const [trackingUrl, setTrackingUrl] = useState(currentTrackingUrl);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   async function handleSave() {
+    if (trackingUrl.trim()) {
+      try {
+        const url = new URL(trackingUrl);
+        if (url.protocol !== "https:") throw new Error();
+      } catch {
+        setError("Enter a valid HTTPS tracking link.");
+        return;
+      }
+    }
     setSaving(true);
+    setError("");
     try {
-      await onUpdate(selected);
+      await onUpdate(selected, { trackingNumber, trackingUrl });
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not update this order.");
     } finally {
       setSaving(false);
     }
@@ -56,10 +79,17 @@ export function OrderStatusUpdater({
         </div>
       </div>
 
+      <div className="grid w-full gap-3 sm:grid-cols-2">
+        <label className="text-xs font-semibold text-[#514941]">Tracking number<input value={trackingNumber} onChange={(event) => setTrackingNumber(event.target.value)} placeholder="Carrier tracking number" className="mt-1 h-10 w-full rounded-xl border border-[#e2d9d0] bg-white px-3 text-sm" /></label>
+        <label className="text-xs font-semibold text-[#514941]">Tracking link<input type="url" value={trackingUrl} onChange={(event) => setTrackingUrl(event.target.value)} placeholder="https://carrier.example/track/..." className="mt-1 h-10 w-full rounded-xl border border-[#e2d9d0] bg-white px-3 text-sm" /></label>
+      </div>
+
+      {error && <p role="alert" className="w-full text-xs text-red-700">{error}</p>}
+
       <Button
         type="button"
         size="sm"
-        disabled={saving || selected === currentStatus}
+        disabled={saving || (selected === currentStatus && trackingNumber === currentTrackingNumber && trackingUrl === currentTrackingUrl)}
         onClick={() => void handleSave()}
       >
         {saving ? "Updating..." : "Update Status"}

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { ShoppingBag } from "lucide-react";
 import { CartItemRow } from "@/components/cart/CartItemRow";
 import { CheckoutSummary } from "@/components/cart/CheckoutSummary";
@@ -10,17 +11,24 @@ import { useCart } from "@/hooks/useCart";
 
 export default function CartPage() {
   const { items, updateQuantity, removeItem } = useCart();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-10 lg:px-10">
       <SectionHeader
         title="Shopping Bag & Checkout"
-        subtitle="Review your selected pieces or complete checkout via Oyin Wallet."
+        subtitle="Review your selected pieces and submit your order for delivery confirmation."
         ctaLabel="Continue Shopping"
         ctaHref="/shop"
       />
 
-      {items.length === 0 ? (
+      {!mounted ? (
+        <div aria-hidden="true" className="mt-8 h-40 animate-pulse rounded-3xl border border-[#e8e1d9] bg-[#f7f3ee]" />
+      ) : items.length === 0 ? (
         <div className="mt-10 rounded-3xl border border-[#dce4f2] bg-[#f7f3ee] p-14 text-center">
           <ShoppingBag className="mx-auto h-12 w-12 text-[#302b27]/35" />
           <h2 className="mt-4 font-heading text-xl font-extrabold text-[#24211e]">

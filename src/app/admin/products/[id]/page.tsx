@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { GarmentVisual } from "@/components/ui/GarmentVisual";
 import { useCategories } from "@/hooks/useCategories";
+import { useCollections } from "@/hooks/useCollections";
 import { useProducts } from "@/hooks/useProducts";
 import type { ProductInput } from "@/types";
 import { formatCurrencyExact } from "@/utils/format";
@@ -16,8 +17,9 @@ import { formatCurrencyExact } from "@/utils/format";
 export default function AdminEditProductPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const { products, updateProduct, deleteProduct } = useProducts();
+  const { products, updateProduct, deleteProduct } = useProducts(true);
   const { categories } = useCategories();
+  const { collections } = useCollections();
   const [editOpen, setEditOpen] = useState(false);
 
   const product = useMemo(
@@ -36,13 +38,14 @@ export default function AdminEditProductPage() {
     );
   }
 
-  async function handleUpdate(values: ProductInput) {
+  async function handleUpdate(values: ProductInput, imageFile?: File) {
     if (!product) return;
-    await updateProduct(product.id, values);
+    await updateProduct(product.id, values, imageFile);
   }
 
   async function handleDelete() {
     if (!product) return;
+    if (!window.confirm(`Delete ${product.name}?`)) return;
     await deleteProduct(product.id);
     router.push("/admin/products");
   }
@@ -101,6 +104,7 @@ export default function AdminEditProductPage() {
         open={editOpen}
         onClose={() => setEditOpen(false)}
         categories={categories}
+        collections={collections}
         initialProduct={product}
         onSubmit={handleUpdate}
       />

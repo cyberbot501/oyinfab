@@ -12,8 +12,8 @@ import { readStorage, writeStorage } from "@/services/storage";
 import { INITIAL_PRODUCTS } from "@/data/products";
 import type { CartItem } from "@/types";
 
-const CART_KEY = "oyin_fabs_cart_v1";
-const WISHLIST_KEY = "oyin_fabs_wishlist_v1";
+const CART_KEY = "oyin_fabs_cart_ngn_v2";
+const WISHLIST_KEY = "oyin_fabs_wishlist_ngn_v2";
 
 export interface CartContextValue {
   items: CartItem[];

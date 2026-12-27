@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { DataTable, type DataColumn } from "@/components/ui/DataTable";
 import { useAuth } from "@/hooks/useAuth";
@@ -7,7 +8,12 @@ import type { User } from "@/types";
 import { formatCurrencyExact, formatShortDate } from "@/utils/format";
 
 export default function AdminCustomersPage() {
-  const { users } = useAuth();
+  const { users, loadUsers } = useAuth();
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    void loadUsers().catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Could not load customers."));
+  }, [loadUsers]);
 
   const columns: DataColumn<User>[] = [
     {
@@ -65,6 +71,8 @@ export default function AdminCustomersPage() {
           Overview of Oyinfab member accounts, roles, and wallet balances.
         </p>
       </div>
+
+      {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
       <DataTable data={users} columns={columns} rowKey={(u) => u.id} />
     </div>

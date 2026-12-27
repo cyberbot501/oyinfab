@@ -50,7 +50,7 @@ export default function AdminOrdersPage() {
       key: "status",
       header: "Status",
       render: (row) => (
-        <Badge tone={row.status === "Delivered" ? "success" : "blue"}>
+        <Badge tone={row.status === "Cancelled" ? "danger" : row.status === "Delivered" || row.status === "Completed" ? "success" : "blue"}>
           {row.status}
         </Badge>
       ),

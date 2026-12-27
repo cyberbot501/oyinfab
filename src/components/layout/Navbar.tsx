@@ -13,7 +13,7 @@ const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop" },
   { href: "/collections", label: "Collections" },
-  { href: "/studio", label: "Studio" },
+  { href: "/account#order-history", label: "History" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
@@ -27,17 +27,17 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [authMounted, setAuthMounted] = useState(false);
+  const [clientMounted, setClientMounted] = useState(false);
 
   useEffect(() => {
-    setAuthMounted(true);
+    setClientMounted(true);
   }, []);
 
   if (pathname.startsWith("/admin")) {
     return null;
   }
 
-  const authReady = authMounted && !isLoading;
+  const authReady = clientMounted && !isLoading;
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -135,7 +135,7 @@ export function Navbar() {
               className="relative flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#302b27] bg-[#302b27] px-3 text-xs font-bold text-white transition-colors hover:bg-[#7d8971]"
             >
               <ShoppingBag className="h-3.5 w-3.5 text-[#f4efe8]" />
-              <span className="font-mono">{itemCount}</span>
+              <span className="font-mono">{clientMounted ? itemCount : 0}</span>
             </button>
           </div>
         </div>

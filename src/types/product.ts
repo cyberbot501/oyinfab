@@ -27,6 +27,7 @@ export interface Product {
   description: string;
   image?: string;
   categoryId: string;
+  collectionSlug?: string;
   price: number;
   originalPrice?: number;
   badge?: string;
@@ -35,7 +36,7 @@ export interface Product {
   colors: ProductColor[];
   stock: number;
   featured: boolean;
-  collectionSlug?: string;
+  active?: boolean;
 }
 
 export interface ProductInput {
@@ -45,6 +46,7 @@ export interface ProductInput {
   description: string;
   image?: string;
   categoryId: string;
+  collectionSlug?: string;
   price: number;
   originalPrice?: number;
   badge?: string;
@@ -53,4 +55,5 @@ export interface ProductInput {
   colors: ProductColor[];
   stock: number;
   featured: boolean;
+  active?: boolean;
 }

@@ -19,6 +19,7 @@ function ShopCatalogView() {
 
   const [filters, setFilters] = useState<ProductFilterCriteria>({
     query: searchParams.get("q") ?? "",
+    collectionSlug: searchParams.get("collection") ?? undefined,
     categoryId: "ALL",
     size: "ALL",
     sortBy: "featured",

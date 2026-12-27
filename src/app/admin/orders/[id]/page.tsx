@@ -32,9 +32,9 @@ export default function AdminOrderDetailPage() {
     );
   }
 
-  async function handleStatusUpdate(status: OrderStatus) {
+  async function handleStatusUpdate(status: OrderStatus, tracking: { trackingNumber: string; trackingUrl: string }) {
     if (!order) return;
-    await updateOrderStatus(order.id, status);
+    await updateOrderStatus(order.id, status, tracking);
   }
 
   return (
@@ -71,6 +71,8 @@ export default function AdminOrderDetailPage() {
 
         <OrderStatusUpdater
           currentStatus={order.status}
+          currentTrackingNumber={order.trackingNumber}
+          currentTrackingUrl={order.trackingUrl}
           onUpdate={handleStatusUpdate}
         />
 

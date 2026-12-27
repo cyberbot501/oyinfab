@@ -1,9 +1,9 @@
-"use client";
-
 import { Suspense, type ReactNode } from "react";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+
+export const instant = false;
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (

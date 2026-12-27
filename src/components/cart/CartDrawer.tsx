@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { ModalDrawer } from "@/components/ui/ModalDrawer";
 import { useCart } from "@/hooks/useCart";
 import { formatCurrencyExact } from "@/utils/format";
+import { FREE_SHIPPING_THRESHOLD } from "@/config/money";
 
 export function CartDrawer() {
   const {
@@ -25,7 +26,7 @@ export function CartDrawer() {
       onClose={closeDrawer}
       mode="drawer"
       title={`Shopping Bag (${itemCount})`}
-      subtitle="Free express courier on orders over $120"
+      subtitle={`Free express courier on orders over ${formatCurrencyExact(FREE_SHIPPING_THRESHOLD)}`}
     >
       <div className="flex h-full flex-col justify-between gap-6">
         {items.length === 0 ? (

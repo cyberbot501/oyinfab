@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { LogOut, Trash2, Wallet } from "lucide-react";
+import { useEffect, useState } from "react";
+import { LogOut, Trash2 } from "lucide-react";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -13,14 +14,28 @@ import { formatCurrencyExact, formatShortDate } from "@/utils/format";
 
 function AccountContent() {
   const { user, logout } = useAuth();
-  const { orders, transactions } = useProducts();
+  const { orders, refreshOrders } = useProducts();
   const { savedOutfits, removeStudioOutfit } = useStudio();
+  const [placedOrderNumber, setPlacedOrderNumber] = useState("");
+
+  useEffect(() => {
+    const orderNumber = new URLSearchParams(window.location.search).get("order");
+    if (orderNumber) setPlacedOrderNumber(orderNumber);
+  }, []);
+
+  useEffect(() => {
+    const refresh = () => { void refreshOrders().catch(() => undefined); };
+    const interval = window.setInterval(refresh, 20000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [refreshOrders]);
 
   const myOrders = orders.filter(
     (o) => o.customerId === user?.id || o.customerEmail === user?.email
   );
-  const myTransactions = transactions.filter((t) => t.userId === user?.id);
-
   return (
     <div className="mx-auto max-w-7xl space-y-10 px-6 py-10 lg:px-10">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#dce4f2] bg-[#f7f3ee] p-6">
@@ -51,13 +66,7 @@ function AccountContent() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard
-          label="Oyin Wallet"
-          value={formatCurrencyExact(user?.walletBalance ?? 0)}
-          icon={<Wallet className="h-4 w-4" />}
-          accent="gold"
-        />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <StatCard
           label="Orders Placed"
           value={String(myOrders.length)}
@@ -72,8 +81,15 @@ function AccountContent() {
         />
       </div>
 
+      {placedOrderNumber && (
+        <div role="status" className="rounded-2xl border border-[#9ab9a2] bg-[#edf5ee] p-5">
+          <p className="font-heading text-lg font-bold text-[#294333]">Your order has been placed</p>
+          <p className="mt-1 text-sm text-[#425d49]">Order {placedOrderNumber} is saved and pending review. You can follow its status and see every item in your order history below.</p>
+        </div>
+      )}
+
       {/* Saved Studio Outfits */}
-      <section className="space-y-4">
+      <section id="order-history" className="scroll-mt-24 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="font-heading text-xl font-extrabold text-[#24211e]">
             Saved Mannequin Studio Outfits
@@ -119,11 +135,14 @@ function AccountContent() {
         )}
       </section>
 
-      {/* Order History & Wallet Links */}
+      {/* Order History and Delivery Tracking */}
       <section className="space-y-4">
         <h2 className="font-heading text-xl font-extrabold text-[#24211e]">
           Order History
         </h2>
+        {myOrders.length === 0 && (
+          <div className="rounded-2xl border border-[#e8e1d9] bg-white p-6 text-sm text-[#756d65]">Your orders will appear here after checkout.</div>
+        )}
         <div className="space-y-3">
           {myOrders.map((order) => (
             <div
@@ -140,27 +159,27 @@ function AccountContent() {
                 <p className="mt-1 text-xs text-[#756d65]">
                   {formatShortDate(order.createdAt)} • {order.items.length} item(s)
                 </p>
+                <p className="mt-2 max-w-xl text-xs text-[#514941]">
+                  {order.items.map((item) => `${item.name} · ${item.colorName} · ${item.size} · Qty ${item.quantity}`).join("; ")}
+                </p>
+                {order.trackingNumber && <p className="mt-1 font-mono text-[11px] text-[#514941]">Tracking: {order.trackingNumber}</p>}
               </div>
 
               <div className="flex items-center gap-3">
                 <span className="font-mono text-sm font-extrabold text-[#24211e]">
                   {formatCurrencyExact(order.total)}
                 </span>
-                <Link href={`/wallet/${order.walletTxId}`}>
+                {order.walletTxId && <Link href={`/wallet/${order.walletTxId}`}>
                   <Button variant="outline" size="xs">
                     Wallet Receipt
                   </Button>
-                </Link>
+                </Link>}
+                {order.trackingUrl && <a href={order.trackingUrl} target="_blank" rel="noreferrer" className="inline-flex h-7 items-center rounded-full border border-[#e2d9d0] bg-white px-3 text-[11px] font-semibold text-[#302b27] hover:border-[#bd6f4d]">Track package</a>}
               </div>
             </div>
           ))}
         </div>
 
-        {myTransactions.length > 0 && (
-          <p className="font-mono text-[11px] text-[#756d65]">
-            Latest transaction: {myTransactions[0]?.reference}
-          </p>
-        )}
       </section>
     </div>
   );

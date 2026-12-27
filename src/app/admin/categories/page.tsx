@@ -86,10 +86,10 @@ export default function AdminCategoriesPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-heading text-2xl font-extrabold text-[#24211e]">
-            Store Categories
+            Product Categories
           </h1>
           <p className="text-sm text-[#756d65]">
-            Manage circular icon categories and storefront split-cards.
+            Manage the garment categories used by the shop.
           </p>
         </div>
         <Button

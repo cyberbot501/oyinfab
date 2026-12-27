@@ -20,6 +20,7 @@ export interface AuthContextValue {
   login: (input: LoginInput) => Promise<User>;
   register: (input: RegisterInput) => Promise<User>;
   logout: () => Promise<void>;
+  loadUsers: () => Promise<User[]>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
@@ -32,14 +33,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     async function hydrate() {
-      const [session, allUsers] = await Promise.all([
-        authService.getSession(),
-        authService.getUsers(),
-      ]);
-      if (!active) return;
-      setUser(session?.user ?? null);
-      setUsers(allUsers);
-      setIsLoading(false);
+      try {
+        const session = await authService.getSession();
+        if (active) setUser(session?.user ?? null);
+      } catch (error) {
+        console.error("Could not restore account session", error);
+        if (active) setUser(null);
+      } finally {
+        if (active) setIsLoading(false);
+      }
     }
     void hydrate();
     return () => {
@@ -55,8 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(async (input: RegisterInput): Promise<User> => {
     const session = await authService.register(input);
-    const updatedUsers = await authService.getUsers();
-    setUsers(updatedUsers);
+    setUsers((previous) => [...previous.filter((user) => user.id !== session.user.id), session.user]);
     setUser(session.user);
     return session.user;
   }, []);
@@ -64,6 +65,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     await authService.logout();
     setUser(null);
+  }, []);
+
+  const loadUsers = useCallback(async () => {
+    const allUsers = await authService.getUsers();
+    setUsers(allUsers);
+    return allUsers;
   }, []);
 
   const value = useMemo<AuthContextValue>(
@@ -76,8 +83,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       register,
       logout,
+      loadUsers,
     }),
-    [user, users, isLoading, login, register, logout]
+    [user, users, isLoading, login, register, logout, loadUsers]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

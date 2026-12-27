@@ -3,6 +3,7 @@ import type { Product, ProductSize } from "@/types";
 export interface ProductFilterCriteria {
   query?: string;
   categoryId?: string;
+  collectionSlug?: string;
   size?: ProductSize | "ALL";
   maxPrice?: number;
   sortBy?: "featured" | "price-asc" | "price-desc" | "newest";
@@ -17,6 +18,7 @@ export function filterAndSortProducts(
     if (criteria.categoryId && criteria.categoryId !== "ALL") {
       if (item.categoryId !== criteria.categoryId) return false;
     }
+    if (criteria.collectionSlug && item.collectionSlug !== criteria.collectionSlug) return false;
     if (criteria.size && criteria.size !== "ALL") {
       if (!item.sizes.includes(criteria.size)) return false;
     }
